@@ -62,7 +62,7 @@
   if (!form) return;
 
   // google-apps-script.gs를 웹 앱으로 배포한 뒤 발급되는 URL로 교체하세요.
-  const GOOGLE_SHEET_WEB_APP_URL = 'YOUR_DEPLOYED_WEB_APP_URL_HERE';
+  const GOOGLE_SHEET_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbx-7pBrpGiO5cvcCtwcKsYRSCuR0Ft8YJqkVwYN4e7MzoVRcX7b_xRWjM9rungK0Pc/exec';
 
   const successMessage = document.getElementById('success-message');
 
