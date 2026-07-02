@@ -61,6 +61,9 @@
   const form = document.getElementById('apply-form');
   if (!form) return;
 
+  // google-apps-script.gs를 웹 앱으로 배포한 뒤 발급되는 URL로 교체하세요.
+  const GOOGLE_SHEET_WEB_APP_URL = 'YOUR_DEPLOYED_WEB_APP_URL_HERE';
+
   const successMessage = document.getElementById('success-message');
 
   const validators = {
@@ -122,21 +125,33 @@
       return;
     }
 
-    // TODO: 실제 서비스 연동 시 이 부분을 백엔드 API(fetch) 또는
-    // 구글폼/스프레드시트 연동 코드로 교체하세요.
     const submission = {
       name: name.trim(),
       phone: phone.trim(),
       email: email.trim(),
       job: form.job.value,
-      submittedAt: new Date().toISOString(),
     };
 
-    console.log('신청 정보:', submission);
+    const submitButton = form.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    submitButton.textContent = '제출 중...';
 
-    form.hidden = true;
-    successMessage.hidden = false;
-    successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Apps Script 웹 앱은 CORS 프리플라이트를 지원하지 않으므로 no-cors로 요청하고,
+    // 응답 내용은 확인하지 않은 채(불투명 응답) 성공으로 간주합니다.
+    fetch(GOOGLE_SHEET_WEB_APP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(submission),
+    })
+      .catch((error) => {
+        console.error('구글 시트 전송 실패:', error);
+      })
+      .finally(() => {
+        form.hidden = true;
+        successMessage.hidden = false;
+        successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
   });
 })();
 
